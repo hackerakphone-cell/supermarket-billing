@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System - Auto Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+        }
+
+        /* Auth Container */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .auth-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 3rem 2.5rem;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 420px;
+            animation: slideUp 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(50px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: #f7fafc;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1.2rem 1rem 1.2rem 3.5rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.8);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .form-group::before {
+            font-family: 'Font Awesome 5 Free';
+            position: absolute;
+            left: 1.3rem;
+            top: 1.4rem;
+            color: #667eea;
+            font-weight: 900;
+            z-index: 2;
+        }
+
+        .email::before { content: '\f0e0'; }
+        .password::before { content: '\f023'; }
+        .name::before { content: '\f007'; }
+
+        .auth-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .auth-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .auth-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .switch-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-user {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #ff3742;
+            transform: scale(1.05);
+        }
+
+        .students-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .add-student {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-student h2 {
+            margin-bottom: 2rem;
+            color: #333;
+        }
+
+        .student-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            border-color: #00b894;
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.2);
+            outline: none;
+        }
+
+        .form-group::before {
+            font-family: 'Font Awesome 5 Free';
+            position: absolute;
+            left: 1rem;
+            top: 1rem;
+            color: #00b894;
+            font-weight: 900;
+            z-index: 2;
+        }
+
+        .name::before { content: '\f007'; }
+        .roll::before { content: '\f02d'; }
+        .exam::before { content: '\f0ae'; }
+        .dob::before { content: '\f1fd'; }
+        .phone::before { content: '\f095'; }
+
+        .add-btn {
+            background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+            color: white;
+            border: none;
+            padding: 1.2rem 2.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            grid-column: 1 / -1;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 184, 148, 0.4);
+        }
+
+        .students-list {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .students-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.2rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .students-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .students-table tr:hover {
+            background: rgba(102, 126, 234, 0.08);
+            transform: scale(1.01);
+        }
+
+        .action-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin: 0 0.3rem;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn { 
+            background: #ffa502; 
+            color: white; 
+        }
+
+        .edit-btn:hover { 
+            background: #ff8c00; 
+            transform: translateY(-2px); 
+        }
+
+        .delete-btn { 
+            background: #ff4757; 
+            color: white; 
+        }
+
+        .delete-btn:hover { 
+            background: #ff3742; 
+            transform: translateY(-2px); 
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #666;
+            font-size: 1.3rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2.5rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            animation: slideUp 0.4s ease;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 1.5rem;
+            top: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .student-form { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Section -->
+    <div id="authSection" class="auth-container">
+        <div class="auth-box">
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="switchTab('login')">🔐 Sign In</button>
+                <button class="tab-btn" onclick="switchTab('signup')">📝 Sign Up</button>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group email">
+                    <input type="email" id="loginEmail" placeholder="Email Address" required>
+                </div>
+                <div class="form-group password">
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="auth-btn" id="loginBtn">Sign In</button>
+            </form>
+
+            <form id="signupForm" class="hidden">
+                <div class="form-group name">
+                    <input type="text" id="signupName" placeholder="Full Name" required>
+                </div>
+                <div class="form-group email">
+                    <input type="email" id="signupEmail" placeholder="Email Address" required>
+                </div>
+                <div class="form-group password">
+                    <input type="password" id="signupPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="auth-btn" id="signupBtn">Create Account</button>
+            </form>
+
+            <div id="authMessage" class="switch-link"></div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <div class="dashboard-header">
+            <div class="welcome-user">Welcome, <span id="currentUser"></span>!</div>
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+
+        <div class="students-container">
+            <div class="add-student">
+                <h2>➕ Add New Student</h2>
+                <form class="student-form" id="studentForm">
+                    <div class="form-group name">
+                        <input type="text" id="studentName" placeholder="Student Name *" required>
+                    </div>
+                    <div class="form-group roll">
+                        <input type="text" id="studentRoll" placeholder="Roll Number *" required>
+                    </div>
+                    <div class="form-group exam">
+                        <input type="text" id="studentExam" placeholder="Exam Number">
+                    </div>
+                    <div class="form-group dob">
+                        <input type="date" id="studentDob" placeholder="Date of Birth">
+                    </div>
+                    <div class="form-group phone">
+                        <input type="tel" id="studentPhone" placeholder="Phone Number">
+                    </div>
+                    <button type="submit" class="add-btn">➕ Add Student</button>
+                </form>
+            </div>
+
+            <div class="students-list">
+                <h2>📚 Students List (<span id="studentCount">0</span>)</h2>
+                <div id="studentsTableContainer">
+                    <div class="no-data">👨‍🎓 No students added yet. Add your first student!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <h2>✏️ Edit Student</h2>
+            <form id="editForm">
+                <div class="form-group name">
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group roll">
+                    <input type="text" id="editRoll" required>
+                </div>
+                <div class="form-group exam">
+                    <input type="text" id="editExam">
+                </div>
+                <div class="form-group dob">
+                    <input type="date" id="editDob">
+                </div>
+                <div class="form-group phone">
+                    <input type="tel" id="editPhone">
+                </div>
+                <button type="submit" class="add-btn">💾 Update Student</button>
+                <button type="button" class="action-btn delete-btn" onclick="deleteStudentFromModal()">🗑️ Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let students = [];
+        let editingStudentId = null;
+
+        function initApp() {
+            const savedStudents = localStorage.getItem('students');
+            if (savedStudents) students = JSON.parse(savedStudents);
+            
+            // 🚀 AUTO LOGIN - Check if user is already logged in
+            const savedSession = localStorage.getItem('session');
+            if (savedSession) {
+                try {
+                    const session = JSON.parse(savedSession);
+                    const users = JSON.parse(localStorage.getItem('users')) || [];
+                    const user = users.find(u => u.email === session.email && u.password === session.password);
+                    
+                    if (user) {
+                        currentUser = user;
+                        showDashboard();
+                        return; // Skip manual login - directly show dashboard
+                    } else {
+                        localStorage.removeItem('session'); // Invalid session, clear it
+                    }
+                } catch(e) {
+                    localStorage.removeItem('session');
+                }
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const message = document.getElementById('authMessage');
+
+            if (tabName === 'login') {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                message.innerHTML = '<a href="#" onclick="switchTab(\'signup\');return false;">Need an account? Sign Up</a>';
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                message.innerHTML = '<a href="#" onclick="switchTab(\'login\');return false;">Already have account? Sign In</a>';
+            }
+        }
+
+        function showMessage(message, type = 'error') {
+            const msgDiv = document.getElementById('authMessage');
+            msgDiv.className = `message ${type}`;
+            msgDiv.innerHTML = message;
+            setTimeout(() => {
+                msgDiv.className = 'switch-link';
+                msgDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function showDashboard() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('currentUser').textContent = currentUser.name;
+            renderStudents();
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('session'); // Clear auto-login session
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('authSection').style.display = 'flex';
+            document.getElementById('loginForm').reset();
+            document.getElementById('signupForm').reset();
+            document.querySelector('.tab-btn').click();
+            showMessage('👋 Logged out successfully!');
+        }
+
+        // Login with AUTO-SESSION
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Signing In...';
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.email === email && u.password === password);
+
+            setTimeout(() => {
+                if (user) {
+                    currentUser = user;
+                    // 🚀 SAVE SESSION for auto-login next time
+                    localStorage.setItem('session', JSON.stringify({email, password}));
+                    showDashboard();
+                    showMessage('✅ Login successful! Auto-login enabled.', 'success');
+                } else {
+                    showMessage('❌ Invalid email or password!');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Sign In';
+                }
+            }, 1500);
+        });
+
+        // Signup
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const signupBtn = document.getElementById('signupBtn');
+            signupBtn.disabled = true;
+            signupBtn.textContent = 'Creating...';
+
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+
+            if (users.find(u => u.email === email)) {
+                showMessage('❌ Email already registered!');
+                signupBtn.disabled = false;
+                signupBtn.textContent = 'Create Account';
+                return;
+            }
+
+            const newUser = { name, email, password };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            currentUser = newUser;
+            
+            // 🚀 SAVE SESSION for auto-login
+            localStorage.setItem('session', JSON.stringify({email, password}));
+
+            setTimeout(() => {
+                showDashboard();
+                showMessage('✅ Account created! Auto-login enabled.', 'success');
+            }, 1500);
+        });
+
+        // Add Student
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const student = {
+                id: Date.now(),
+                serial: students.length + 1,
+                name: document.getElementById('studentName').value.trim(),
+                roll: document.getElementById('studentRoll').value.trim(),
+                exam: document.getElementById('studentExam').value.trim() || '-',
+                dob: document.getElementById('studentDob').value || '-',
+                phone: document.getElementById('studentPhone').value.trim() || '-'
+            };
+
+            students.unshift(student);
+            students.forEach((student, index) => {
+                student.serial = index + 1;
+            });
+            localStorage.setItem('students', JSON.stringify(students));
+            this.reset();
+            renderStudents();
+            showMessage('✅ Student added successfully!', 'success');
+        });
+
+        function renderStudents() {
+    const container = document.getElementById('studentsTableContainer');
+    document.getElementById('studentCount').textContent = students.length;
+
+    if (students.length === 0) {
+        container.innerHTML = '<div class="no-data">👨‍🎓 No students added yet. Add your first student!</div>';
+        return;
+    }
+
+    // 🔢 SORT BY ROLL NUMBER (ascending numerical order: 1→10)
+    const sortedStudents = [...students].sort((a, b) => {
+        // Convert roll numbers to numbers, handle '-' as last
+        const rollA = a.roll === '-' || !a.roll ? Infinity : parseFloat(a.roll) || Infinity;
+        const rollB = b.roll === '-' || !b.roll ? Infinity : parseFloat(b.roll) || Infinity;
+        return rollA - rollB; // Ascending: smaller numbers first
+    });
+
+    let table = `
+        <table class="students-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Roll No ↑</th>
+                    <th>Name</th>
+                    <th>Exam No</th>
+                    <th>Date of Birth</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    sortedStudents.forEach((student, index) => {
+        table += `
+            <tr>
+                <td><strong>${index + 1}</strong></td>
+                <td><strong>${student.roll}</strong></td>
+                <td>${student.name}</td>
+                <td>${student.exam}</td>
+                <td>${student.dob}</td>
+                <td>${student.phone}</td>
+                <td>
+                    <button class="action-btn edit-btn" onclick="editStudent(${student.id})">✏️ Edit</button>
+                    <button class="action-btn delete-btn" onclick="deleteStudent(${student.id})">🗑️ Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+
+    table += '</tbody></table>';
+    container.innerHTML = table;
+}
+
+
+        function editStudent(id) {
+            editingStudentId = id;
+            const student = students.find(s => s.id === id);
+            document.getElementById('editName').value = student.name;
+            document.getElementById('editRoll').value = student.roll;
+            document.getElementById('editExam').value = student.exam === '-' ? '' : student.exam;
+            document.getElementById('editDob').value = student.dob === '-' ? '' : student.dob;
+            document.getElementById('editPhone').value = student.phone === '-' ? '' : student.phone;
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+            editingStudentId = null;
+        }
+
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const studentIndex = students.findIndex(s => s.id === editingStudentId);
+            students[studentIndex] = {
+                ...students[studentIndex],
+                name: document.getElementById('editName').value.trim(),
+                roll: document.getElementById('editRoll').value.trim(),
+                exam: document.getElementById('editExam').value.trim() || '-',
+                dob: document.getElementById('editDob').value || '-',
+                phone: document.getElementById('editPhone').value.trim() || '-'
+            };
+            
+            localStorage.setItem('students', JSON.stringify(students));
+            renderStudents();
+            closeModal();
+            showMessage('✅ Student updated successfully!', 'success');
+        });
+
+        function deleteStudent(id) {
+            if (confirm('Are you sure you want to delete this student?')) {
+                students = students.filter(s => s.id !== id);
+                students.forEach((student, index) => {
+                    student.serial = index + 1;
+                });
+                localStorage.setItem('students', JSON.stringify(students));
+                renderStudents();
+                showMessage('✅ Student deleted successfully!', 'success');
+            }
+        }
+
+        function deleteStudentFromModal() {
+            if (confirm('Are you sure you want to delete this student?')) {
+                deleteStudent(editingStudentId);
+                closeModal();
+            }
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) closeModal();
+        }
+
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
